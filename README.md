@@ -14,7 +14,7 @@
 4. Maramsetty Sai Aishwarya — `2300033118`
 5. Chitrakavi Venkat — `2300032346`
 
-*(Additional institutional fields such as team number or portal project ID can be configured in system settings without hardcoding.)*
+
 
 ---
 
