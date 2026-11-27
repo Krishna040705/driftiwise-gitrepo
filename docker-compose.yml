@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: driftwise-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-driftwise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-driftwise_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-driftwise}
+    volumes:
+      - driftwise_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-driftwise}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: driftwise-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_NAME: DRIFTWISE
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-driftwise}:${POSTGRES_PASSWORD:-driftwise_dev_pw}@postgres:5432/${POSTGRES_DB:-driftwise}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-in-production-32bytes-minimum}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-admin@driftwise.local}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-ChangeMeAdmin!2026}
+      STORAGE_ROOT: /storage
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      MQTT_ENABLED: ${MQTT_ENABLED:-false}
+      MQTT_BROKER_HOST: mosquitto
+    volumes:
+      - driftwise_storage:/storage
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: driftwise-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0
+    container_name: driftwise-mqtt
+    profiles: ["mqtt"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - driftwise_mqtt:/mosquitto/data
+
+volumes:
+  driftwise_pgdata:
+  driftwise_storage:
+  driftwise_mqtt:

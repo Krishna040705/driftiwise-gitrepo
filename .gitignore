@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+*.db
+*.sqlite3
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & local secrets
+.env
+.env.local
+
+# Generated runtime artefacts (keep directories via .gitkeep)
+artifacts/models/*
+!artifacts/models/.gitkeep
+artifacts/quantized/*
+!artifacts/quantized/.gitkeep
+artifacts/exports/*
+!artifacts/exports/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+reports/*
+!reports/.gitkeep
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
